@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Turfe - Cadastro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="jogo">
+        <h2>CADASTRO DA CORRIDA</h2>
+
+        <div class="painel">
+            Digite o nome do cavalo: <input type="text" id="ipt_cavalo" maxlength="10" />
+            <button onclick="Cadastrar()">Cadastrar cavalo</button>
+            <br />
+            <br />
+            Digite a quantidade de voltas da corrida:
+            <input type="number" id="ipt_voltas" />
+            <button onclick="Corrida()">Dar largada</button>
+        </div>
+
+        <div class="painel">
+            Cavalos cadastrados:
+            <div id="div_cavalos"></div>
+        </div>
+
+        <div id="div_exibir"></div>
+
+        <a class="botao cinza" href="index.html">Menu</a>
+        <button class="vermelho" onclick="LimparCavalos()">Limpar cavalos</button>
+    </div>
+</body>
+
+<script>
+    let listaCavalos = [];
+
+    function Cadastrar() {
+        if (listaCavalos.length == 6) {
+            alert("Você já registrou a quantidade máxima de cavalos!");
+            return false;
+        }
+
+        let nome = ipt_cavalo.value.trim();
+        if (nome == "") {
+            alert("Digite o nome do cavalo!");
+            return false;
+        }
+
+        listaCavalos.push({
+            nome: nome,
+            tempoTotal: 0,
+            voltas: [],
+        });
+        alert("Cadastro realizado com sucesso!");
+
+        ipt_cavalo.value = "";
+        ipt_cavalo.focus();
+        localStorage.setItem("listaCavalos", JSON.stringify(listaCavalos));
+        AtualizarLista();
+    }
+
+    function AtualizarLista() {
+        let lista = ``;
+
+        for (let i = 0; i < listaCavalos.length; i++) {
+            lista += `<p><img src="assets/icone_${i + 1}.png"> ${listaCavalos[i].nome}</p>`;
+        }
+
+        div_cavalos.innerHTML = lista;
+    }
+
+    function LimparCavalos() {
+        listaCavalos = [];
+        localStorage.removeItem("listaCavalos");
+        div_exibir.innerHTML = ``;
+        AtualizarLista();
+    }
+
+    function Corrida() {
+        if (listaCavalos.length < 3) {
+            alert("Você precisa registrar pelo menos três cavalos!");
+            return false;
+        }
+
+        let qtdVoltas = Number(ipt_voltas.value);
+        if (qtdVoltas < 2 || qtdVoltas > 6 || ipt_voltas.value.includes(".")) {
+            alert("Insira de 2 a 6 voltas");
+            return false;
+        }
+
+        // zera os tempos (para poder dar a largada de novo com os mesmos cavalos)
+        div_exibir.innerHTML = ``;
+        for (let j = 0; j < listaCavalos.length; j++) {
+            listaCavalos[j].voltas = [];
+            listaCavalos[j].tempoTotal = 0;
+        }
+
+        // Somando tempo total de cada cavalo
+        for (let i = 0; i < qtdVoltas; i++) {
+            let msgVolta = `Volta ${i + 1}<br>`;
+
+            for (let j = 0; j < listaCavalos.length; j++) {
+                let tempo = Number((Math.random() * 2 + 7).toFixed(1));
+
+                listaCavalos[j].voltas.push(tempo);
+                listaCavalos[j].tempoTotal = Number((listaCavalos[j].tempoTotal + tempo).toFixed(1));
+
+                msgVolta += `Cavalo ${listaCavalos[j].nome} – ${tempo.toFixed(1).replace('.', ',')} – ${listaCavalos[j].tempoTotal.toFixed(1).replace('.', ',')}`;
+                if (j < listaCavalos.length - 1) {
+                    msgVolta += ` – `;
+                }
+            }
+
+            div_exibir.innerHTML += msgVolta + `<br><br>`;
+        }
+
+        // Comparando cavalos: guarda os índices dos 3 menores tempos totais (1º, 2º e 3º)
+        let idxPodio = [];
+        for (let p = 0; p < 3; p++) {
+            let idxMelhor = -1;
+
+            for (let i = 0; i < listaCavalos.length; i++) {
+                if (idxPodio.includes(i) == false) {
+                    if (idxMelhor == -1 || listaCavalos[i].tempoTotal < listaCavalos[idxMelhor].tempoTotal) {
+                        idxMelhor = i;
+                    }
+                }
+            }
+
+            idxPodio.push(idxMelhor);
+        }
+
+        div_exibir.innerHTML += `<b>PÓDIO</b><br>`;
+        for (let p = 0; p < 3; p++) {
+            let cavalo = listaCavalos[idxPodio[p]];
+            div_exibir.innerHTML += `${p + 1}º lugar: ${cavalo.nome} (${cavalo.tempoTotal.toFixed(1).replace('.', ',')})<br>`;
+        }
+
+        // guarda os dados para a página do jogo (jogo.html)
+        localStorage.setItem("listaCavalos", JSON.stringify(listaCavalos));
+        localStorage.setItem("qtdVoltas", qtdVoltas);
+        localStorage.setItem("idxPodio", JSON.stringify(idxPodio));
+
+        div_exibir.innerHTML += `<br><a class="botao verde" href="jogo.html">Ver a corrida</a>`;
+    }
+
+    // se já havia cavalos cadastrados, carrega de volta
+    if (localStorage.getItem("listaCavalos") != null) {
+        listaCavalos = JSON.parse(localStorage.getItem("listaCavalos"));
+        AtualizarLista();
+    }
+</script>
+
+</html>

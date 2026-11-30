@@ -1,90 +1,37 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
-  </head>
-  <body>
-    Digite o nome do cavalo: <input type="text" id="ipt_cavalo" />
-    <button onclick="Cadastrar()">Cadastrar cavalo</button>
-    <br />
-    Digite a quantidade de voltas da corrida:
-    <input type="number" id="ipt_voltas" />
-    <button onclick="Corrida()">Dar largada</button>
-    <div id="div_exibir"></div>
-  </body>
-  <script>
-    listaCavalos = [];
+<!DOCTYPE html>
+<html lang="pt-BR">
 
-    function Cadastrar() {
-      if (listaCavalos.length == 6) {
-        alert("Você já registrou a quantidade máxima de cavalos!");
-        return false;
-      }
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turfe - Menu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
 
-      let nome = ipt_cavalo.value;
-      listaCavalos.push({
-        nome: nome,
-        tempoTotal: 0,
-        voltas: [],
-      });
-      alert("Cadastro realizado com sucesso!");
-      console.log(listaCavalos);
-    }
+<body>
+    <div class="jogo">
+        <h1>TURFE</h1>
+        <p>CORRIDA DE CAVALOS</p>
 
-    function Corrida() {
-      let msgFinal = ``;
+        <div class="icones-menu">
+            <img src="assets/icone_1.png">
+            <img src="assets/icone_2.png">
+            <img src="assets/icone_3.png">
+            <img src="assets/icone_4.png">
+            <img src="assets/icone_5.png">
+            <img src="assets/icone_6.png">
+        </div>
 
-      if (listaCavalos.length < 2) {
-        alert("Você precisa registrar pelo menos dois cavalos!");
-        return false;
-      }
+        <div class="painel">
+            <p>1. CADASTRE DE 3 A 6 CAVALOS.</p>
+            <p>2. ESCOLHA DE 2 A 6 VOLTAS.</p>
+            <p>3. A CADA VOLTA CADA CAVALO SORTEIA UM TEMPO ENTRE 7,0 E 9,0.</p>
+            <p>4. VENCE QUEM TIVER O MENOR TEMPO TOTAL.</p>
+        </div>
 
-      let qtdVoltas = ipt_voltas.value;
-      if (qtdVoltas < 2 || qtdVoltas > 6) {
-        alert("Insira de 2 a 6 voltas");
-        return false;
-      }
+        <a class="botao verde" href="cadastro.html">NOVA CORRIDA</a>
+    </div>
+</body>
 
-      // Somando tempo total de cada cavalo
-      for (let i = 0; i < qtdVoltas; i++) {
-        div_exibir.innerHTML += ` Volta ${i + 1} <br>`;
-        for (let j = 0; j < listaCavalos.length; j++) {
-          let tempo = (Math.random() * 2 + 7);
-
-          listaCavalos[j].voltas.push(tempo);
-          listaCavalos[j].tempoTotal += tempo;
-
-          div_exibir.innerHTML += `
-            Cavalo 
-            ${listaCavalos[j].nome} – 
-            ${tempo} – 
-            ${listaCavalos[j].tempoTotal} -
-          `;
-        }
-        div_exibir.innerHTML += `<br><br>`;
-      }
-
-      // Comparando cavalos e inserindo seus índices no pódio
-      let idxPodio = [0, 1, 2];
-      for (let i = 0; i < listaCavalos.length; i++) {
-        let cavaloAtual = listaCavalos[i];
-        let primeiroLugar = listaCavalos[idxPodio[0]];
-        let segundoLugar = listaCavalos[idxPodio[1]];
-        let terceiroLugar = listaCavalos[idxPodio[2]];
-
-        if (cavaloAtual.tempoTotal < primeiroLugar.tempoTotal) {
-          idxPodio[2] = idxPodio[1];
-          idxPodio[1] = idxPodio[2];
-          idxPodio[0] = i;
-        } else if (cavaloAtual.tempoTotal < segundoLugar.tempoTotal) {
-          idxPodio[2] = idxPodio[1];
-          idxPodio[1] = i;
-        } else if (cavaloAtual.tempoTotal < terceiroLugar.tempoTotal) {
-          idxPodio[2] = i;
-        }
-      }
-    }
-  </script>
-</html>
+</html

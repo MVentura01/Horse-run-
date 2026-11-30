@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turfe - Corrida</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="jogo">
+        <h2 id="titulo">TURFE</h2>
+
+        <div class="corrida">
+            <div class="esquerda">
+                <div class="painel">
+                    <h3>RANKING</h3>
+                    <div id="div_ranking"></div>
+                </div>
+
+                <div class="painel">
+                    <h3>CAVALOS</h3>
+                    <div id="div_legenda"></div>
+                </div>
+            </div>
+
+            <div class="moldura">
+                <div class="mapa" id="div_mapa"></div>
+            </div>
+        </div>
+
+        <a class="botao cinza" href="index.html">Menu</a>
+        <a class="botao azul" href="cadastro.html">Nova corrida</a>
+    </div>
+</body>
+
+<script>
+    const ESCALA = 0.4    // 1 segundo da prova = 0,4 segundo na tela
+
+    // dados guardados pela página de cadastro (cadastro.html)
+    const listaCavalos = JSON.parse(localStorage.getItem("listaCavalos"))
+    const qtdVoltas = Number(localStorage.getItem("qtdVoltas"))
+    const idxPodio = JSON.parse(localStorage.getItem("idxPodio"))
+
+    if (listaCavalos == null || idxPodio == null) {
+        div_ranking.innerHTML = `Nenhuma corrida! Volte ao cadastro e dê a largada.`
+    } else {
+        titulo.innerHTML = `TURFE - ${qtdVoltas} VOLTAS`
+
+        // pista: uma raia (anel) e um ícone para cada cavalo
+        let aneis = ``
+        let icones = ``
+        let legenda = ``
+        let maiorTempo = 0
+
+        for (let i = 0; i < listaCavalos.length; i++) {
+            // raio da raia i e o caminho oval que o ícone vai percorrer
+            const raio = 185 - i * 30
+            const caminho = `M 300 ${200 - raio} H 400 A ${raio} ${raio} 0 0 1 400 ${200 + raio} H 200 A ${raio} ${raio} 0 0 1 200 ${200 - raio} Z`
+            const duracao = (listaCavalos[i].tempoTotal * ESCALA).toFixed(2)
+
+            aneis += `<div class="anel" style="inset: ${i * 30}px;"></div>`
+            icones += `<img class="icone-pista" src="assets/icone_${i + 1}.png" style="--voltas: ${qtdVoltas}; offset-path: path('${caminho}'); animation-duration: ${duracao}s;">`
+            legenda += `<p><img src="assets/icone_${i + 1}.png"> ${listaCavalos[i].nome}</p>`
+
+            if (listaCavalos[i].tempoTotal > maiorTempo) {
+                maiorTempo = listaCavalos[i].tempoTotal
+            }
+        }
+
+        div_legenda.innerHTML = legenda
+        div_mapa.innerHTML = `
+            ${aneis}
+            <div class="anel centro" style="inset: ${listaCavalos.length * 30}px;"></div>
+            <div class="chegada" style="height: ${listaCavalos.length * 30}px;"></div>
+            ${icones}
+        `
+
+        // tabela do 1º, 2º e 3º lugar (aparece quando o último cavalo chega)
+        const colunas = `grid-template-columns: 32px 84px repeat(${qtdVoltas}, 1fr) 48px;`
+        const classes = ["ouro", "prata", "bronze"]
+
+        let cabecalho = `<b>POS</b><b>CAVALO</b>`
+        for (let v = 1; v <= qtdVoltas; v++) {
+            cabecalho += `<b>V${v}</b>`
+        }
+        cabecalho += `<b>TT</b>`
+
+        let linhas = ``
+        for (let p = 0; p < 3; p++) {
+            const cavalo = listaCavalos[idxPodio[p]]
+
+            let tempos = ``
+            for (let v = 0; v < qtdVoltas; v++) {
+                tempos += `<span>${cavalo.voltas[v].toFixed(1).replace('.', ',')}</span>`
+            }
+
+            linhas += `
+                <div class="linha ${classes[p]}" style="${colunas}">
+                    <b>${p + 1}º</b>
+                    <span>${cavalo.nome}</span>
+                    ${tempos}
+                    <b>${cavalo.tempoTotal.toFixed(1).replace('.', ',')}</b>
+                </div>
+            `
+        }
+
+        const atraso = (maiorTempo * ESCALA + 0.5).toFixed(2)
+
+        div_ranking.innerHTML = `
+            <div class="aparece" style="animation-delay: ${atraso}s;">
+                <div class="linha cabecalho" style="${colunas}">${cabecalho}</div>
+                ${linhas}
+            </div>
+        `
+    }
+</script>
+
+</html>
